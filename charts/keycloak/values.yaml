@@ -38,7 +38,14 @@ features:
   - docker
   - authorization
 
+bootstrapAdmin: {}
+
 ingress:
+  enabled: false
+  extraHosts: []
+  tls: []
+
+adminIngress:
   enabled: false
   extraHosts: []
   tls: []
@@ -47,5 +54,10 @@ additionalOptions: {}
 
 serviceMonitor:
   enabled: false
+  # either "operator" or "chart"
+  mode: chart
   path: /auth/metrics
   additionalEndpoints: []
+
+update:
+  strategy: Auto

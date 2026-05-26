@@ -14,8 +14,10 @@ spec:
   ingressClassName: {{ . }}
   {{- end }}
   {{- $hosts := list (index (regexSplit "/" .Values.hostname -1) 2) }}
+  {{- if not .Values.adminIngress.enabled }}
   {{- with .Values.adminHostname }}
   {{- $hosts = append $hosts (index (regexSplit "/" .  -1) 2) }}
+  {{- end }}
   {{- end }}
   {{- $hosts = concat $hosts .Values.ingress.extraHosts }}
   rules:

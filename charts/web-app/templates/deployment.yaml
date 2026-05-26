@@ -30,27 +30,35 @@ spec:
       {{- end }}
       securityContext:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- with .Values.initContainers }}
+      initContainers: {{- tpl (. | toYaml) $ | nindent 6 }}
+      {{- end }}
       containers:
         - name: {{ .Chart.Name }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
           image: "{{ .Values.image.repository | required "the image repository is required!" }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.env }}
+          env: {{ . | toYaml | nindent 12 }}
+          {{- end }}
           ports:
             - name: http
               containerPort: {{ .Values.service.port }}
               protocol: TCP
+          {{- with .Values.probes.path }}
           livenessProbe:
             httpGet:
-              path: /
+              path: {{ . | quote }}
               port: http
           readinessProbe:
             httpGet:
-              path: /
+              path: {{ . | quote }}
               port: http
+          {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- if or .Values.configs .volumes }}
+          {{- if or .Values.configs .Values.volumeMounts }}
           volumeMounts:
           {{- range $path, $content := .Values.configs }}
             - name: {{ include "web-app.fullname" $ }}
@@ -62,7 +70,7 @@ spec:
             {{- toYaml . | nindent 12 }}
           {{- end }}
           {{- end }}
-      {{- if or .Values.configs .volumes }}
+      {{- if or .Values.configs .Values.volumes }}
       volumes:
       {{- if .Values.configs }}
         - name: {{ include "web-app.fullname" . }}

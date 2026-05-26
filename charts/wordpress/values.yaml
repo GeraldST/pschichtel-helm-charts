@@ -8,7 +8,7 @@ nginxImage:
   repository: docker.io/nginxinc/nginx-unprivileged
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "1.29.1"
+  tag: "1.29.5"
 
 wordpressImage:
   repository: docker.io/library/wordpress
@@ -26,21 +26,9 @@ annotations: {}
 # annotations on pods
 podAnnotations: {}
 
-podSecurityContext: {}
-# fsGroup: 2000
-
-nginxSecurityContext:
-  allowPrivilegeEscalation: false
-  runAsUser: 33
-  runAsGroup: 33
-  runAsNonRoot: true
-wordpressSecurityContext: {}
-# capabilities:
-#   drop:
-#   - ALL
-# readOnlyRootFilesystem: true
-# runAsNonRoot: true
-# runAsUser: 1000
+podSecurityContext:
+  fsGroup: 33
+  fsGroupChangePolicy: OnRootMismatch
 
 service:
   type: ClusterIP
@@ -102,7 +90,7 @@ affinity: {}
 persistence:
   pvc:
     accessModes:
-    - ReadWriteOnce
+    - ReadWriteMany
     resources:
       requests:
         storage: 5Gi
@@ -112,6 +100,14 @@ volumes: []
 nginxVolumeMounts: []
 
 wordpressVolumeMounts: []
+
+networkPolicy:
+  enabled: false
+  egress: null
+
+tmp:
+  medium: null
+  sizeLimit: null
 
 php:
   ini:
@@ -160,7 +156,7 @@ php:
 
 probes:
   enabled: true
-  path: '/'
+  path: '/wp-admin/install.php'
   headers: []
   timeout: 2
   period: 20
